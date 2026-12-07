@@ -17,6 +17,8 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda error: errors.append(str(error)))
     base = args.base.rstrip("/")
     page.goto(base + "/")
+    page.get_by_role("heading", name="The Last Cable Car").wait_for()
+    page.locator(".movie-card").first.wait_for()
     page.get_by_role("link", name="Browse").click()
     page.get_by_role("heading", name="Browse Movies").wait_for()
     page.get_by_role("link", name="Register").click()
