@@ -1,0 +1,50 @@
+"""End-to-end browser checks for the static UI against a running REST API."""
+import argparse
+import secrets
+from playwright.sync_api import sync_playwright
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--base", default="http://127.0.0.1:8080")
+args = parser.parse_args()
+name = "ui_" + secrets.token_hex(5)
+password = secrets.token_urlsafe(16)
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    base = args.base.rstrip("/")
+    page.goto(base + "/")
+    page.get_by_role("link", name="Browse").click()
+    page.get_by_role("heading", name="Browse Movies").wait_for()
+    page.get_by_role("link", name="Register").click()
+    page.get_by_label("First name").fill("Browser")
+    page.get_by_label("Last name").fill("Test")
+    page.get_by_label("Email").fill(name + "@example.test")
+    page.get_by_label("Username").fill(name)
+    page.get_by_label("Password").fill(password)
+    page.get_by_role("button", name="Create account").click()
+    page.get_by_role("heading", name="Welcome back").wait_for()
+    page.get_by_label("Username").fill(name)
+    page.get_by_label("Password").fill(password)
+    page.get_by_role("button", name="Sign in", exact=True).click()
+    page.get_by_role("link", name="Browse").click()
+    page.get_by_role("heading", name="Browse Movies").wait_for()
+    page.get_by_role("button", name="Add to Watchlist").first.click()
+    page.get_by_role("link", name="My Library").click()
+    page.get_by_role("heading", name="My Library").wait_for()
+    page.get_by_role("button", name="Move to Watched").click()
+    page.get_by_role("link", name="Watched").click()
+    page.locator("select[name='score']").select_option("5")
+    page.get_by_role("button", name="Save rating").click()
+    page.get_by_text("Rating 5 / 5").wait_for()
+    page.get_by_role("button", name="Remove").click()
+    page.get_by_text("No watched movies yet").wait_for()
+    page.locator("[data-account-toggle]").click()
+    page.get_by_role("button", name="Sign out").click()
+    page.get_by_role("link", name="Sign in").wait_for()
+    assert not errors, "Browser page errors: " + "; ".join(errors)
+    print("PASS integrated pages: catalog, registration/login, add, watched, rating, remove, logout")
+    browser.close()

@@ -4,7 +4,7 @@ Spring Boot 3.5.16 REST backend for Daniel Khant and Juan Tehuintle's Online Mov
 
 ## Start with Docker Desktop or Docker Compose v2
 
-1. Open a terminal in the repository folder containing `compose.yaml`. For a fresh checkout of the backend branch, run `git clone -b daniel/backend https://github.com/DenialCant/CS157A-Online-Movie-Library.git`, then `cd CS157A-Online-Movie-Library`.
+1. Open a terminal in the repository folder containing `compose.yaml`. For a fresh checkout of the backend branch, run `git clone -b integration https://github.com/DenialCant/CS157A-Online-Movie-Library.git`, then `cd CS157A-Online-Movie-Library`.
 2. Copy `.env.example` to `.env`. Use `Copy-Item .env.example .env` in PowerShell or `cp .env.example .env` on macOS/Linux. Edit `.env` and enter two different locally chosen passwords for `DB_PASSWORD` and `DB_OWNER_PASSWORD`. Long random alphanumeric values avoid shell or Compose interpolation issues.
 3. Run these commands. The initial build needs internet access for images and Maven dependencies.
 
@@ -13,7 +13,7 @@ docker compose up --build -d
 docker compose logs -f api
 ```
 
-When the log shows that the application started, press Ctrl+C to leave the log view. Open [the movie catalog](http://127.0.0.1:8081/api/movies). You should see a JSON catalog of 18 movies on a fresh database. The UI integration contract is in [docs/API.md](docs/API.md). A new account begins with an empty personal library.
+When the log shows that the application started, press Ctrl+C to leave the log view. Open [MovieBox](http://127.0.0.1:8081/) for the UI or [the movie catalog API](http://127.0.0.1:8081/api/movies) for JSON. A fresh database seeds 18 catalog movies. The UI integration contract is in [docs/API.md](docs/API.md). A new account begins with an empty personal library.
 
 ```sh
 docker compose exec db psql -X -U movie_owner -d movie_library -f /project-db/verify.sql
@@ -96,3 +96,9 @@ On Windows, the Docker deployment returned 18 movies, passed the database verifi
 | docs/API.md | Routes, status codes, example payloads and frontend integration |
 | docs/database-design.md, docs/erd.png | ER diagram, BCNF reasoning, constraints and implementation decisions |
 | docs/verification.md | Verified results and test scope |
+
+## Integrated frontend
+
+The pages are static files under `src/main/resources/static/` and call the same-origin REST API. For an offline visual preview, run `python3 -m http.server 8000 --directory src/main/resources/static` and open `http://127.0.0.1:8000/?preview=1`; preview changes are held in memory only.
+
+Run `python3 tests/frontend.py --base http://127.0.0.1:8081` for an end-to-end Chromium flow through registration, sign-in, catalog, watchlist, watched status, rating, removal, and sign-out. It creates a test account. See `docs/submission-audit.md` for rubric coverage and current verification results.
