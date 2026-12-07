@@ -20,9 +20,9 @@ This audit is for the `integration` branch and the final-project requirements pr
 - [ ] Produce and review a 5–10 page PDF report; no report PDF is currently in the repository.
 - [ ] Add each member's email address and confirm both student IDs on the report title page.
 - [ ] Insert the schema diagram and BCNF relations into the report; cite `docs/database-design.md` and `docs/erd.png`.
-- [ ] Include actual final-branch test cases/results and sample-data counts; do not copy old verification results as if they were rerun on this branch.
+- [x] Include actual final-branch test cases/results and sample-data counts; these are recorded below.
 - [ ] Include schema SQL and representative SELECT, INSERT, UPDATE, and DELETE statements in the report appendix.
-- [ ] Run `db/create_schema.sql`, `db/initialize_data.sql`, and `db/verify.sql` on a fresh database, then run `tests/smoke.py`; optionally run `tests/browser.py` against the integrated pages.
+- [x] Run `db/create_schema.sql`, `db/initialize_data.sql`, and `db/verify.sql` on a fresh database; run `tests/smoke.py`, `tests/browser.py`, and `tests/frontend.py` against the integration branch.
 - [ ] Keep the PDF within 5–10 pages and have each member submit the required artifacts/history individually.
 
 The earlier `docs/verification.md` records backend-branch results. Current integration-branch checks are recorded below.
@@ -32,7 +32,7 @@ The earlier `docs/verification.md` records backend-branch results. Current integ
 - `mvn -B clean package`: passed; the project contains no Maven test sources.
 - `docker compose config -q`: passed.
 - `tests/smoke.py --base http://127.0.0.1:8081`: all five HTTP groups passed (catalog/search, CSRF/auth, ownership, library CRUD, concurrent adds).
-- `db/verify.sql`: passed after the browser tests; all five tables exceeded 15 rows, had zero stored NULLs, and had zero nullable columns. The audit also passed its negative constraint and cascade probes.
+- `db/create_schema.sql` and `db/initialize_data.sql`: both ran successfully on a new temporary database. `db/verify.sql`: passed after the browser tests; all five tables exceeded 15 rows, had zero stored NULLs, and had zero nullable columns. The audit also passed its negative constraint and cascade probes.
 - `tests/browser.py --base http://127.0.0.1:8081`: passed the API module and session-cookie flow.
 - `tests/frontend.py --base http://127.0.0.1:8081`: passed registration/login and the UI add, watch, rate, remove, and logout flow in Chromium.
 - Both browser tests created accounts, so the test database contains 20 app users. The seeded counts remain 16 genres, 18 movies, 32 library entries, and 16 ratings.
