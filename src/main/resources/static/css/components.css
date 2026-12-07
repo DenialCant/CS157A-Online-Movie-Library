@@ -116,6 +116,21 @@
 }
 .poster-sm span { font-family: var(--display); }
 
+.poster-sm {
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.poster-sm .poster-title {
+    font-size: 0.7rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.poster-sm .poster-year {
+    font-size: 0.65rem;
+}
+
 .movie-card {
     background: transparent;
     border: 0;
